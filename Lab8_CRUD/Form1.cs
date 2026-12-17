@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -16,9 +16,36 @@ namespace Lab8_CRUD
         private int? selectedId;   // Id выбранного студента
         private bool isLoading;    // не реагировать на выбор строки во время загрузки
 
+        private TextBox textBoxSearch;
+
         public Form1()
         {
             InitializeComponent();
+            AddSearchBox();
+        }
+
+        // Поле поиска по ФИО
+        private void AddSearchBox()
+        {
+            var label = new Label { Text = "Поиск по ФИО:", Left = 12, Top = 481, Width = 110 };
+            textBoxSearch = new TextBox { Left = 130, Top = 478, Width = 320 };
+            textBoxSearch.TextChanged += (s, e) =>
+            {
+                ApplySearch();
+                ClearFields();
+            };
+            Controls.Add(label);
+            Controls.Add(textBoxSearch);
+        }
+
+        private void ApplySearch()
+        {
+            var table = dataGridViewStudents.DataSource as DataTable;
+            if (table == null) return;
+
+            string text = textBoxSearch.Text.Trim().Replace("'", "''")
+                .Replace("[", "").Replace("]", "").Replace("%", "").Replace("*", "");
+            table.DefaultView.RowFilter = text.Length == 0 ? "" : $"FullName LIKE '%{text}%'";
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -46,6 +73,7 @@ namespace Lab8_CRUD
                 }
 
                 dataGridViewStudents.DataSource = table;
+                ApplySearch();
                 dataGridViewStudents.Columns["Id"].HeaderText = "№";
                 dataGridViewStudents.Columns["FullName"].HeaderText = "ФИО";
                 dataGridViewStudents.Columns["Age"].HeaderText = "Возраст";
