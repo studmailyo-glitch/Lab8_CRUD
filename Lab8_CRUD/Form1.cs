@@ -223,7 +223,7 @@ namespace Lab8_CRUD
             using (var dialog = new SaveFileDialog())
             {
                 dialog.Filter = "CSV файлы (*.csv)|*.csv";
-                dialog.FileName = "students.csv";
+                dialog.FileName = $"students_{DateTime.Now:yyyy-MM-dd}.csv";
                 if (dialog.ShowDialog() != DialogResult.OK) return;
 
                 var csv = new StringBuilder();
